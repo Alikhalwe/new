@@ -665,27 +665,137 @@ function renderGrid(containerId, items, forcedType, append = false) {
     el.insertAdjacentHTML("beforeend", html);
 }
 
-function setHero(hero) {
-    if (!hero) return;
-    normalize(hero);
+/* ---------- البانر الرئيسي: عرض متغيّر كل 3 ثوانٍ ---------- */
+const HERO_DELAY = 3000;
+let heroList = [], heroIdx = 0, heroLayer = 0, heroTimer = null, heroPaused = false;
+
+function heroLayers() {
     const el = document.getElementById("hero");
-    if (hero.backdrop_path) {
-        el.style.backgroundImage = `url(${BACKDROP_BASE_URL}${hero.backdrop_path})`;
+    let layers = el.querySelectorAll(".hero-bg");
+    if (layers.length < 2) {
+        el.insertAdjacentHTML("afterbegin", '<div class="hero-bg"></div><div class="hero-bg"></div>');
+        layers = el.querySelectorAll(".hero-bg");
     }
-    document.getElementById("heroTitle").innerText = hero.title || hero.name;
+    return layers;
+}
+
+function fillHeroText(hero) {
+    const title = hero.title || hero.name;
+    document.getElementById("heroTitle").innerText = title;
     document.getElementById("heroMeta").innerHTML = `
         <span class="chip gold">⭐ ${hero.vote_average ? hero.vote_average.toFixed(1) : "-"}</span>
         <span class="chip id">${idLabel(hero)}: ${esc(hero.id)}</span>
         <span class="chip">${hero.media_type === "tv" ? "مسلسل" : "فيلم"}${genreText(hero, 3) ? " · " + esc(genreText(hero, 3)) : ""}</span>`;
     fetchPlatforms(hero).then(info => {
-        if (info && document.getElementById("heroTitle").innerText === (hero.title || hero.name)) {
+        if (info && document.getElementById("heroTitle").innerText === title) {
             document.getElementById("heroMeta").insertAdjacentHTML("beforeend", platformChips(info, hero.media_type));
         }
     });
     const overview = hero.overview || "";
     document.getElementById("heroText").innerText =
         overview.length > 220 ? overview.substring(0, 220) + "..." : overview;
-    el.onclick = () => details(hero);
+}
+
+function showHero(i, instant) {
+    const hero = heroList[i];
+    if (!hero) return;
+    heroIdx = i;
+    const el = document.getElementById("hero");
+    const layers = heroLayers();
+    const out = layers[heroLayer];
+    heroLayer ^= 1;
+    const inc = layers[heroLayer];
+
+    inc.classList.remove("on", "out");
+    void inc.offsetWidth;
+    inc.style.backgroundImage = `url(${BACKDROP_BASE_URL}${hero.backdrop_path})`;
+    inc.classList.add("on");
+    if (out !== inc && out.classList.contains("on")) {
+        out.classList.remove("on");
+        out.classList.add("out");
+        setTimeout(() => out.classList.remove("out"), 1200);
+    }
+
+    const content = el.querySelector(".hero-content");
+    if (instant) {
+        fillHeroText(hero);
+    } else {
+        content.classList.add("swap");
+        setTimeout(() => { fillHeroText(hero); content.classList.remove("swap"); }, 320);
+    }
+    el.querySelectorAll(".hero-dot").forEach((d, n) => d.classList.toggle("active", n === i));
+    el.onclick = () => details(heroList[heroIdx]);
+}
+
+function startHeroTimer() {
+    clearInterval(heroTimer);
+    if (heroList.length < 2) return;
+    heroTimer = setInterval(() => {
+        if (document.hidden || heroPaused) return;
+        showHero((heroIdx + 1) % heroList.length);
+    }, HERO_DELAY);
+}
+
+const HERO_MAX = 10;
+// كم عملاً يُؤخذ من كل قسم ليظهر في البانر
+const HERO_PICK = { trending: 2, movieList: 2, tvList: 1, topList: 2 };
+
+function setHero(list, type, max) {
+    list = (Array.isArray(list) ? list : [list]).filter(h => h && h.backdrop_path);
+    const known = new Set(heroList.map(keyOf));
+    const fresh = [];
+    for (const h of list) {
+        normalize(h, type || undefined);
+        if (known.has(keyOf(h))) continue;
+        known.add(keyOf(h));
+        fresh.push(h);
+        if (fresh.length >= (max || 2)) break;
+    }
+    const room = HERO_MAX - heroList.length;
+    fresh.splice(Math.max(0, room));
+    if (!fresh.length) return;
+    fresh.forEach(h => { new Image().src = BACKDROP_BASE_URL + h.backdrop_path; }); // تحميل مسبق
+    const first = heroList.length === 0;
+    heroList = heroList.concat(fresh);
+    const el = document.getElementById("hero");
+
+    let dots = el.querySelector(".hero-dots");
+    if (!dots) {
+        el.insertAdjacentHTML("beforeend", '<div class="hero-dots"></div>');
+        dots = el.querySelector(".hero-dots");
+        dots.addEventListener("click", e => {
+            const d = e.target.closest("[data-i]");
+            if (!d) return;
+            e.stopPropagation();
+            showHero(+d.dataset.i);
+            startHeroTimer();
+        });
+
+        // أسهم التحكم: اليمين = السابق، اليسار = التالي (اتجاه القراءة العربي)
+        el.insertAdjacentHTML("beforeend",
+            '<button type="button" class="hero-arrow hero-prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' +
+            '<button type="button" class="hero-arrow hero-next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>');
+        const go = step => { showHero((heroIdx + step + heroList.length) % heroList.length); startHeroTimer(); };
+        el.querySelector(".hero-prev").addEventListener("click", e => { e.stopPropagation(); go(-1); });
+        el.querySelector(".hero-next").addEventListener("click", e => { e.stopPropagation(); go(1); });
+
+        // السحب بالإصبع على الجوال
+        let sx = null, sy = 0, swiped = false;
+        el.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
+        el.addEventListener("touchend", e => {
+            if (sx === null) return;
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            sx = null;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; go(dx < 0 ? 1 : -1); }
+        }, { passive: true });
+        el.addEventListener("click", e => { if (swiped) { e.stopImmediatePropagation(); swiped = false; } }, true);
+    }
+    dots.innerHTML = heroList.length > 1
+        ? heroList.map((_, n) => `<button type="button" class="hero-dot${n === heroIdx ? " active" : ""}" data-i="${n}" aria-label="العرض ${n + 1}"></button>`).join("")
+        : "";
+
+    if (first) showHero(0, true);
+    if (!heroTimer || heroList.length === 2) startHeroTimer();
 }
 
 /* ---------- الفلاتر ---------- */
@@ -836,7 +946,7 @@ async function loadSection(id) {
 
     renderGrid(id, fresh, s.type, next > 1);
     s.shown += fresh.length;
-    if (id === "trending" && next === 1) setHero(fresh.find(i => i.backdrop_path));
+    if (next === 1 && HERO_PICK[id]) setHero(fresh, s.type, HERO_PICK[id]);
     updateMoreUI(id);
 }
 
@@ -863,6 +973,16 @@ const GENRES = [
     { key: "war",         label: "حروب ⚔️",          movie: 10752, tv: 10768 },
     { key: "history",     label: "تاريخي 📜",        movie: 36,    tv: null }
 ];
+// التصنيف العمري (نظام MPA الأمريكي). للمسلسلات يتوفر فقط "كل الأعمار" عبر تصنيف الأطفال
+const AGES = [
+    { key: "all",  label: "الكل" },
+    { key: "g",    label: "👶 كل الأعمار", title: "كل الأعمار", cert: "G",     tvGenre: 10762 },
+    { key: "pg",   label: "🧒 +7",         title: "+7",         cert: "PG" },
+    { key: "pg13", label: "🧑 +13",        title: "+13",        cert: "PG-13" },
+    { key: "r",    label: "🔞 +17",        title: "+17",        cert: "R" }
+];
+const ageOf = () => AGES.find(x => x.key === disc.age);
+const ageOk = (a, t) => a.key === "all" || t === "movie" || !!a.tvGenre;
 const SORT_LABELS = { pop: "الأكثر شعبية", year_desc: "الأحدث سنة", year_asc: "الأقدم سنة", rating: "الأعلى تقييماً" };
 const dateOf = i => i.release_date || i.first_air_date || "";
 const SORTERS = {
@@ -873,14 +993,14 @@ const SORTERS = {
 };
 
 const disc = {
-    genre: "all", sort: "pop", year: "", type: "all",
+    genre: "all", age: "all", sort: "pop", year: "", type: "all",
     page: 0, totalPages: 0, total: 0, shown: 0,
     seen: new Set(), tp: {}, totals: {}, note: "",
     loading: false, error: false, empty: false, token: 0
 };
 
 function discoverActive() {
-    return disc.genre !== "all" || disc.sort !== "pop" || disc.year !== "";
+    return disc.genre !== "all" || disc.age !== "all" || disc.sort !== "pop" || disc.year !== "";
 }
 
 function discoverUrl(type, page) {
@@ -888,7 +1008,11 @@ function discoverUrl(type, page) {
     const p = new URLSearchParams({
         api_key: TMDB_API_KEY, language: "ar-SA", page: String(page), include_adult: "false"
     });
-    if (g[type]) p.set("with_genres", g[type]);
+    const a = ageOf();
+    const genreIds = [g[type]];
+    if (a.cert && type === "movie") { p.set("certification_country", "US"); p.set("certification", a.cert); }
+    if (a.tvGenre && type === "tv") genreIds.push(a.tvGenre);
+    if (genreIds.filter(Boolean).length) p.set("with_genres", genreIds.filter(Boolean).join(","));
     if (g.lang) p.set("with_original_language", g.lang);
 
     const dateField = type === "movie" ? "primary_release_date" : "first_air_date";
@@ -914,6 +1038,7 @@ function discoverTitle() {
     const g = GENRES.find(x => x.key === disc.genre);
     const parts = [];
     if (disc.genre !== "all") parts.push(g.label);
+    if (disc.age !== "all") parts.push("العمر " + ageOf().title);
     parts.push(SORT_LABELS[disc.sort]);
     if (disc.year) parts.push(disc.year);
     parts.push(disc.type === "movie" ? "أفلام" : disc.type === "tv" ? "مسلسلات" : "أفلام ومسلسلات");
@@ -962,19 +1087,21 @@ async function loadDiscover(reset = false) {
     const token = disc.token;
     const g = GENRES.find(x => x.key === disc.genre);
     const wanted = disc.type === "all" ? ["movie", "tv"] : [disc.type];
-    const usable = wanted.filter(t => g[t] !== null);
+    const a = ageOf();
+    const usable = wanted.filter(t => g[t] !== null && ageOk(a, t));
     const grid = document.getElementById("discover");
     const next = disc.page + 1;
 
     if (!usable.length) {
         disc.empty = true;
-        grid.innerHTML = "<p class='error-msg'>هذا التصنيف غير متوفر للمسلسلات. جرّب الأفلام أو تصنيفاً آخر.</p>";
+        grid.innerHTML = `<p class='error-msg'>هذا الاختيار غير متوفر ${disc.type === "movie" ? "للأفلام" : "للمسلسلات"}. جرّب نوعاً آخر أو غيّر الاختيار.</p>`;
         updateDiscoverUI();
         return;
     }
-    if (usable.length < wanted.length) {
-        disc.note = "(هذا التصنيف متوفر للأفلام فقط)";
-    }
+    disc.note = [
+        usable.length < wanted.length ? "(هذا الاختيار متوفر للأفلام فقط)" : "",
+        a.key !== "all" ? "· التصنيف العمري وفق نظام MPA" : ""
+    ].filter(Boolean).join(" ");
 
     // لا نطلب صفحة تتجاوز عدد صفحات النوع (قد يختلف العدد بين الأفلام والمسلسلات)
     const toFetch = usable.filter(t => next === 1 || next <= (disc.tp[t] || 0));
@@ -1052,6 +1179,18 @@ genreRow.addEventListener("click", e => {
     syncDiscoverView();
 });
 
+const ageRow = document.getElementById("ageRow");
+ageRow.innerHTML = AGES.map(a =>
+    `<button type="button" class="genre-chip${a.key === "all" ? " active" : ""}" data-age="${a.key}">${a.label}</button>`
+).join("");
+ageRow.addEventListener("click", e => {
+    const b = e.target.closest("[data-age]");
+    if (!b) return;
+    disc.age = b.dataset.age;
+    ageRow.querySelectorAll(".genre-chip").forEach(c => c.classList.toggle("active", c === b));
+    syncDiscoverView();
+});
+
 const yearSelect = document.getElementById("yearSelect");
 const sortSelect = document.getElementById("sortSelect");
 const thisYear = new Date().getFullYear();
@@ -1062,7 +1201,8 @@ sortSelect.addEventListener("change", () => { disc.sort = sortSelect.value; sync
 yearSelect.addEventListener("change", () => { disc.year = yearSelect.value; syncDiscoverView(); });
 document.getElementById("discoverMore").addEventListener("click", () => loadDiscover(false));
 document.getElementById("resetFilters").addEventListener("click", () => {
-    disc.genre = "all"; disc.sort = "pop"; disc.year = "";
+    disc.genre = "all"; disc.age = "all"; disc.sort = "pop"; disc.year = "";
+    ageRow.querySelectorAll(".genre-chip").forEach(c => c.classList.toggle("active", c.dataset.age === "all"));
     sortSelect.value = "pop";
     yearSelect.value = "";
     genreRow.querySelectorAll(".genre-chip").forEach(c => c.classList.toggle("active", c.dataset.genre === "all"));
@@ -1783,6 +1923,9 @@ renderProfileUI();
 loadFavorites();
 renderContinue();
 Object.keys(SECTIONS).forEach(loadSection);
+// أفضل المسلسلات تقييماً تظهر في البانر أيضاً
+api(`${BASE}/tv/top_rated?api_key=${TMDB_API_KEY}&language=ar-SA&page=1`)
+    .then(d => setHero(d.results.filter(i => i.poster_path), "tv", 3));
 // أول زيارة: لا نافذة ولا أسئلة. نستخدم مستخدم "ضيف" تلقائياً (ويحمل مفضلة النسخة القديمة إن وُجدت)
 if (!currentProfile()) {
     createProfile("ضيف");

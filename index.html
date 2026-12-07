@@ -127,17 +127,25 @@
     </section>
 
     <main class="main-container">
-        <!-- الفلاتر -->
-        <div class="filter-bar">
-            <button class="filter-btn active" onclick="filterMediaType('all', this)">الكل</button>
-            <button class="filter-btn" onclick="filterMediaType('movie', this)">الأفلام</button>
-            <button class="filter-btn" onclick="filterMediaType('tv', this)">المسلسلات</button>
-        </div>
-
-        <!-- فلترة بالتصنيف + الفرز حسب السنة -->
-        <div class="discover-bar">
-            <div id="genreRow" class="chip-row genre-row"></div>
-            <div class="discover-controls">
+        <!-- الفلاتر: النوع، التصنيف، العمر، الفرز، السنة -->
+        <div class="filters-panel">
+            <div class="f-row">
+                <span class="f-label">النوع</span>
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="filterMediaType('all', this)">الكل</button>
+                    <button class="filter-btn" onclick="filterMediaType('movie', this)">الأفلام</button>
+                    <button class="filter-btn" onclick="filterMediaType('tv', this)">المسلسلات</button>
+                </div>
+            </div>
+            <div class="f-row">
+                <span class="f-label">التصنيف</span>
+                <div id="genreRow" class="chip-row genre-row"></div>
+            </div>
+            <div class="f-row">
+                <span class="f-label">العمر</span>
+                <div id="ageRow" class="chip-row genre-row"></div>
+            </div>
+            <div class="f-row f-tools">
                 <label class="disc-field"><span>الفرز</span>
                     <select id="sortSelect">
                         <option value="pop">الأكثر شعبية</option>
@@ -217,6 +225,8 @@
             <div id="topList" class="cards-grid"></div>
         </section>
     </main>
+
+    <footer class="site-footer">جميع الحقوق محفوظة © CRYSTAL ALI 2026</footer>
 
     <!-- شريط الصفحة المستقلة (يظهر فقط في رابط المشاركة) -->
     <div id="soloBar" class="solo-bar">
