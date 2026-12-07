@@ -1676,7 +1676,48 @@ function deleteProfile(id) {
     if (!profiles.list.length) openProfileModal(true);
 }
 
-document.getElementById("profileBtn").addEventListener("click", () => openProfileModal(false));
+/* ---------- القائمة المنسدلة (الحساب / السجل / المفضلة / الدفع / المزيد) ---------- */
+const menuBtn = document.getElementById("profileBtn");
+const userMenu = document.getElementById("userMenu");
+const panelModal = document.getElementById("panel-modal");
+
+function setMenu(open) {
+    userMenu.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+}
+function goToSection(id, emptyMsg) {
+    const sec = document.getElementById(id);
+    if (!sec || sec.style.display === "none") return showToast(emptyMsg);
+    const headerH = (document.querySelector(".neon-header") || {}).offsetHeight || 0;
+    window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - headerH - 12, behavior: "smooth" });
+}
+function openPanel(title, note) {
+    document.getElementById("panelTitle").textContent = title;
+    document.getElementById("panelNote").textContent = note;
+    panelModal.style.display = "flex";
+}
+const MENU_ACTIONS = {
+    account:   () => openProfileModal(false),
+    history:   () => goToSection("continue-section", "لا يوجد سجل مشاهدة بعد"),
+    favorites: () => goToSection("favorites-section", "قائمة المفضلة فارغة"),
+    payment:   () => openPanel("الدفع", "لا توجد خيارات دفع حالياً."),
+    more:      () => openPanel("المزيد", "")
+};
+
+menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(userMenu.hidden); });
+userMenu.addEventListener("click", e => {
+    const b = e.target.closest("[data-menu]");
+    if (b) MENU_ACTIONS[b.dataset.menu]();
+    setMenu(false);
+});
+document.addEventListener("click", e => { if (!e.target.closest("#menuWrap")) setMenu(false); });
+document.getElementById("panelClose").addEventListener("click", () => { panelModal.style.display = "none"; });
+panelModal.addEventListener("click", e => { if (e.target === panelModal) panelModal.style.display = "none"; });
+document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    setMenu(false);
+    panelModal.style.display = "none";
+});
 document.getElementById("profileClose").addEventListener("click", closeProfileModal);
 profileModal.addEventListener("click", e => { if (e.target === profileModal) closeProfileModal(); });
 document.addEventListener("keydown", e => {
