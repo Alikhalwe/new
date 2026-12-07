@@ -40,8 +40,7 @@
         (function () {
             var t = "dark";
             try {
-                t = localStorage.getItem("neon_theme") ||
-                    (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+                t = localStorage.getItem("neon_theme") || "dark";
             } catch (e) {}
             document.documentElement.setAttribute("data-theme", t);
         })();
@@ -102,15 +101,16 @@
                 <nav id="userMenu" class="user-menu" role="menu" hidden>
                     <a class="menu-featured" href="crystal-privacy-terms.html" role="menuitem">
                         <span class="menu-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-                        <span class="menu-txt"><small>رابعاً</small><b>سياسة الخصوصية</b></span>
+                        <span class="menu-txt"><b>سياسة الخصوصية</b></span>
                         <span class="menu-go">‹</span>
                     </a>
                     <div class="menu-sep"></div>
-                    <button type="button" class="menu-item" role="menuitem" data-menu="account"><small>أولاً</small><b>الحساب</b></button>
-                    <button type="button" class="menu-item" role="menuitem" data-menu="history"><small>ثانياً</small><b>سجل المشاهدة</b></button>
-                    <button type="button" class="menu-item" role="menuitem" data-menu="favorites"><small>ثالثاً</small><b>مفضلات</b></button>
-                    <button type="button" class="menu-item" role="menuitem" data-menu="payment"><small>خامساً</small><b>الدفع</b></button>
-                    <button type="button" class="menu-item" role="menuitem" data-menu="more"><small>سادساً</small><b>المزيد</b></button>
+                    <button type="button" class="menu-item" role="menuitem" data-menu="account"><small></small><b>الحساب</b></button>
+                    <p class="menu-note">✨ قريباً: اشتراكات بمبالغ رمزية</p>
+                    <button type="button" class="menu-item" role="menuitem" data-menu="history"><small></small><b>سجل المشاهدة</b></button>
+                    <button type="button" class="menu-item" role="menuitem" data-menu="favorites"><small></small><b>مفضلات</b></button>
+                    <button type="button" class="menu-item" role="menuitem" data-menu="payment"><small></small><b>الدفع</b></button>
+                    <button type="button" class="menu-item" role="menuitem" data-menu="more"><small></small><b>المزيد</b></button>
                 </nav>
             </div>
         </div>
@@ -312,6 +312,7 @@
         <div class="profile-card">
             <button id="profileClose" type="button" class="profile-x" aria-label="إغلاق">&times;</button>
             <h3 id="profileTitle">من يشاهد؟</h3>
+            <p class="profile-note sub-soon">✨ تنويه: سيتوفر قريباً اشتراك بمبالغ رمزية.</p>
             <p class="profile-note">لكل مستخدم مفضلته وآخر حلقة شاهدها. يُحفظ كل شيء على هذا الجهاز وفي هذا المتصفح فقط.</p>
             <div id="profileList" class="profile-list"></div>
             <form id="profileForm" class="profile-form" autocomplete="off">
