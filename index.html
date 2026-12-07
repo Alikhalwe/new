@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRYSTAL Ali | أفلام ومسلسلات</title>
+    <meta name="description" content="موقع لمشاهدة أحدث الأفلام والمسلسلات مع ترجمة عربية وقائمة مفضلة وتابع المشاهدة.">
+    <meta name="theme-color" content="#0a0a0f">
+
+    <!-- معاينة الرابط عند المشاركة (واتساب، تيليجرام، تويتر، فيسبوك...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CRYSTAL Ali">
+    <meta property="og:locale" content="ar_AR">
+    <meta property="og:title" content="CRYSTAL Ali | أفلام ومسلسلات">
+    <meta property="og:description" content="شاهد أحدث الأفلام والمسلسلات مع ترجمة عربية وقائمة مفضلة.">
+    <meta property="og:url" content="https://raw.githack.com/Alikhalwe/web/master/Mov/new4.html">
+    <meta property="og:image" content="https://raw.githack.com/Alikhalwe/web/master/Mov/share.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="CRYSTAL Ali - أفلام ومسلسلات">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CRYSTAL Ali | أفلام ومسلسلات">
+    <meta name="twitter:description" content="شاهد أحدث الأفلام والمسلسلات مع ترجمة عربية وقائمة مفضلة.">
+    <meta name="twitter:image" content="https://raw.githack.com/Alikhalwe/web/master/Mov/share.jpg">
+    <link rel="icon" type="image/jpeg" href="https://raw.githack.com/Alikhalwe/web/master/Mov/share.jpg">
+    <script>
+        // رابط مشاركة بوضع المشغل المستقل: نخفي الموقع من البداية
+        (function () {
+            try {
+                var q = new URLSearchParams(location.search);
+                if (q.get("play") === "1" && /^(movie|tv)$/.test(q.get("t") || "") && /^\d+$/.test(q.get("id") || "")) {
+                    document.documentElement.classList.add("solo");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script>
+        // تطبيق الثيم المحفوظ مبكراً لمنع الوميض
+        (function () {
+            var t = "dark";
+            try {
+                t = localStorage.getItem("neon_theme") ||
+                    (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            } catch (e) {}
+            document.documentElement.setAttribute("data-theme", t);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style4.css">
+    <style>
+        /* إضافات صغيرة فوق style4.css دون تعارض */
+        .brand { display: flex; align-items: center; gap: 12px; direction: ltr; flex-wrap: wrap; }
+        @media (max-width: 768px) { .brand { order: -1; } }
+        .load-more-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 24px 0 0;
+        }
+        .more-status { color: var(--text-muted); font-size: 13px; }
+        .chip.plat { color: var(--neon-purple); border: 1px solid rgba(189, 0, 255, 0.3); }
+        .hero-meta .chip.plat { color: #d79bff; }
+        .platform-note { font-size: 11px; color: var(--text-muted); opacity: 0.8; margin: -4px 0 10px; }
+        .load-more-btn {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            padding: 10px 32px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .load-more-btn:hover:not(:disabled) {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: var(--glow-shadow-blue);
+        }
+        .load-more-btn:disabled { opacity: 0.5; cursor: wait; }
+        .hero-section { background-color: var(--bg-card); }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر وشريط البحث -->
+    <header class="neon-header">
+        <div class="search-box">
+            <input type="text" id="search" placeholder="ابحث عن فيلم أو مسلسل...">
+            <button id="searchBtn">بحث</button>
+        </div>
+        <!-- الشعار + زر الثيم على اليسار -->
+        <div class="brand">
+            <div class="logo">CRYSTAL<span> Ali</span></div>
+            <button id="themeBtn" class="theme-btn" type="button" aria-label="تبديل الوضع">☀️</button>
+            <button id="profileBtn" class="profile-btn" type="button" title="تبديل المستخدم">👤 <span id="profileName">زائر</span></button>
+        </div>
+    </header>
+
+    <!-- البانر الرئيسي (Hero) -->
+    <section id="hero" class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 id="heroTitle">جاري تحميل العرض الرئيسي...</h1>
+            <div id="heroMeta" class="hero-meta"></div>
+            <p id="heroText">استكشف أحدث الأفلام والمسلسلات بجودة عالية وسيرفرات سريعة.</p>
+        </div>
+    </section>
+
+    <main class="main-container">
+        <!-- الفلاتر -->
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterMediaType('all', this)">الكل</button>
+            <button class="filter-btn" onclick="filterMediaType('movie', this)">الأفلام</button>
+            <button class="filter-btn" onclick="filterMediaType('tv', this)">المسلسلات</button>
+        </div>
+
+        <!-- فلترة بالتصنيف + الفرز حسب السنة -->
+        <div class="discover-bar">
+            <div id="genreRow" class="chip-row genre-row"></div>
+            <div class="discover-controls">
+                <label class="disc-field"><span>الفرز</span>
+                    <select id="sortSelect">
+                        <option value="pop">الأكثر شعبية</option>
+                        <option value="year_desc">السنة: الأحدث أولاً</option>
+                        <option value="year_asc">السنة: الأقدم أولاً</option>
+                        <option value="rating">الأعلى تقييماً</option>
+                    </select>
+                </label>
+                <label class="disc-field"><span>السنة</span>
+                    <select id="yearSelect"></select>
+                </label>
+                <button id="resetFilters" type="button" class="disc-reset" style="display: none;">✕ إعادة ضبط</button>
+            </div>
+        </div>
+
+        <!-- نتائج الفلترة / الفرز -->
+        <section class="section-block" id="discover-section" style="display: none;">
+            <h2 class="section-title text-neon-blue" id="discoverTitle">النتائج</h2>
+            <div id="discover" class="cards-grid"></div>
+            <div class="load-more-wrap">
+                <div class="more-status" id="discoverStatus"></div>
+                <button type="button" class="load-more-btn" id="discoverMore" disabled>عرض المزيد</button>
+            </div>
+        </section>
+
+        <!-- نتائج البحث (تظهر عند البحث فقط) -->
+        <section class="section-block" id="results-section" style="display: none;">
+            <h2 class="section-title text-neon-blue">نتائج البحث 🔎</h2>
+            <div id="results" class="results-grid"></div>
+        </section>
+
+        <!-- أعمال ممثل (تظهر عند الضغط على ممثل) -->
+        <section class="section-block" id="actor-section" style="display: none;">
+            <div class="actor-head">
+                <img id="actorPhoto" class="actor-photo" src="" alt="">
+                <div class="actor-titles">
+                    <h2 id="actorTitle" class="section-title text-neon-purple">أعمال الممثل</h2>
+                    <div id="actorSub" class="more-status"></div>
+                </div>
+                <button id="actorClose" type="button" class="disc-reset">✕ إغلاق</button>
+            </div>
+            <div id="actorGrid" class="cards-grid"></div>
+            <div class="load-more-wrap">
+                <button type="button" class="load-more-btn" id="actorMore" style="display: none;">عرض المزيد</button>
+            </div>
+        </section>
+
+        <!-- تابع المشاهدة (آخر حلقة لكل مستخدم) -->
+        <section class="section-block" id="continue-section" style="display: none;">
+            <h2 class="section-title text-neon-cyan">تابع المشاهدة ▶</h2>
+            <div id="continueList" class="cards-grid"></div>
+        </section>
+
+        <!-- المفضلة -->
+        <section class="section-block fav-section-wrapper" id="favorites-section" style="display: none;">
+            <h2 class="section-title text-neon-gold">قائمتي المفضلة ❤️</h2>
+            <div id="favoritesList" class="cards-grid"></div>
+        </section>
+
+        <section class="section-block layout-group" data-type="all">
+            <h2 class="section-title text-neon-blue">الأكثر تداولاً هذا الأسبوع ✨</h2>
+            <div id="trending" class="cards-grid"></div>
+        </section>
+
+        <section class="section-block layout-group" data-type="movie">
+            <h2 class="section-title text-neon-purple">أفلام تعرض الآن في السينما 🎬</h2>
+            <div id="movieList" class="cards-grid"></div>
+        </section>
+
+        <section class="section-block layout-group" data-type="tv">
+            <h2 class="section-title text-neon-cyan">المسلسلات الشعبية الحالية 📺</h2>
+            <div id="tvList" class="cards-grid"></div>
+        </section>
+
+        <section class="section-block layout-group" data-type="movie">
+            <h2 class="section-title text-neon-gold">الأعلى تقييماً عالمياً 🏆</h2>
+            <div id="topList" class="cards-grid"></div>
+        </section>
+    </main>
+
+    <!-- شريط الصفحة المستقلة (يظهر فقط في رابط المشاركة) -->
+    <div id="soloBar" class="solo-bar">
+        <div class="solo-logo">CRYSTAL<span> Ali</span></div>
+        <h1 id="soloTitle">جاري التحميل...</h1>
+        <a id="soloHome" class="share-btn" href="#">🏠 الموقع كاملاً</a>
+    </div>
+
+    <!-- نافذة التفاصيل -->
+    <div id="modal" class="neon-modal" style="display: none;">
+        <span class="close-btn" onclick="closeModal()" role="button" aria-label="إغلاق">&times;</span>
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="modal-info-side">
+                    <img id="modalPoster" src="" alt="البوستر">
+                    <h2 id="modalTitle">العنوان</h2>
+                    <div class="chip" id="modalType" style="margin-bottom: 8px;">النوع: -</div>
+                    <div class="modal-meta">
+                        <span class="chip">📅 <span id="modalDate">-</span></span>
+                        <span class="chip gold">⭐ <span id="modalRate">0.0</span></span>
+                        <span class="chip id" id="modalId">-</span>
+                        <span id="modalPlatforms" style="display: contents;"></span>
+                    </div>
+                    <button id="modal-fav-btn" class="fav-action-btn block-btn">🤍 أضف للمفضلة</button>
+                    <p id="modalOverview" class="mt-15">الوصف الحصري للعمل...</p>
+                </div>
+
+                <div class="modal-player-side">
+                    <div class="modal-video-wrap">
+                        <iframe id="modal-vidfast-player" src="" allowfullscreen
+                                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+                    </div>
+
+                    <!-- مشاركة العمل الحالي -->
+                    <div class="share-bar">
+                        <button id="shareBtn" type="button" class="share-btn primary">📤 مشاركة</button>
+                        <button id="copyBtn" type="button" class="share-btn">🔗 نسخ الرابط</button>
+                        <a id="waBtn" class="share-btn wa" href="#" target="_blank" rel="noopener noreferrer">واتساب</a>
+                        <a id="tgBtn" class="share-btn tg" href="#" target="_blank" rel="noopener noreferrer">تيليجرام</a>
+                    </div>
+
+                    <!-- التبديل بين مصادر التشغيل -->
+                    <div class="source-bar">
+                        <span class="sub-title">📺 سيرفر العرض:</span>
+                        <div id="sourceRow" class="sub-row">
+                            <button type="button" class="sub-chip active" data-src="vidfast">سيرفر 1</button>
+                            <button type="button" class="sub-chip" data-src="movies111">سيرفر 2</button>
+                        </div>
+                    </div>
+                    <p class="sub-hint">إن لم يعمل أحد السيرفرين أو لم تظهر الترجمة، جرّب السيرفر الآخر.</p>
+                    <p id="sourceNote" class="sub-hint" style="display: none;">سيرفر 2: اختر الترجمة من زر CC داخل المشغل نفسه، وقد يكون المشغل أكبر لراحة المشاهدة.</p>
+
+                    <div id="subBox">
+                        <div class="sub-bar">
+                            <span class="sub-title">🔤 الترجمة:</span>
+                            <div id="subRow" class="sub-row"></div>
+                        </div>
+                        <p id="subStatus" class="sub-status"></p>
+                        <p class="sub-hint">الافتراضي العربية. إن لم تتوفر لهذا العمل جرّب English، أو اختر ترجمة أخرى من زر CC داخل المشغل.</p>
+                    </div>
+
+                    <div id="series-controls" class="series-panel" style="display: none;">
+                        <div>
+                            <div class="series-label">📺 المواسم</div>
+                            <div id="season-list" class="chip-row"></div>
+                        </div>
+                        <div>
+                            <div class="series-label">🎞️ الحلقات <small id="episode-count"></small></div>
+                            <div id="episode-list" class="episode-grid"></div>
+                        </div>
+                        <div id="episode-info" class="episode-info"></div>
+                    </div>
+
+                    <h3 class="trailer-heading cast-heading">طاقم التمثيل 🎭</h3>
+                    <div id="castList" class="cast-row"></div>
+
+                    <h3 class="trailer-heading">الإعلان الترويجي (Trailer)</h3>
+                    <div id="trailer" class="trailer-wrap"></div>
+                </div>
+            </div>
+
+            <!-- أعمال مشابهة لما تشاهده -->
+            <div id="similar-wrap" class="similar-wrap" style="display: none;">
+                <h3 id="similarTitle" class="trailer-heading">أفلام مشابهة 🎞️</h3>
+                <div id="similarFilter" class="sub-row similar-filter"></div>
+                <div id="similarList" class="similar-row"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المستخدمين -->
+    <div id="profile-modal" class="neon-modal profile-overlay" style="display: none;">
+        <div class="profile-card">
+            <button id="profileClose" type="button" class="profile-x" aria-label="إغلاق">&times;</button>
+            <h3 id="profileTitle">من يشاهد؟</h3>
+            <p class="profile-note">لكل مستخدم مفضلته وآخر حلقة شاهدها. يُحفظ كل شيء على هذا الجهاز وفي هذا المتصفح فقط.</p>
+            <div id="profileList" class="profile-list"></div>
+            <form id="profileForm" class="profile-form" autocomplete="off">
+                <input id="profileInput" type="text" maxlength="20" placeholder="اكتب اسماً جديداً...">
+                <button type="submit" class="load-more-btn">➕ إضافة</button>
+            </form>
+        </div>
+    </div>
+
+    <button id="toTop" class="to-top" type="button" aria-label="العودة للأعلى">
+        <svg class="ring" viewBox="0 0 48 48"><circle class="ring-bg" cx="24" cy="24" r="20"/><circle class="ring-fg" cx="24" cy="24" r="20"/></svg>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+    </button>
+
+    <script>
+        // منع النوافذ المنبثقة التي تفتحها سكربتات هذه الصفحة.
+        // ملاحظة: لا يؤثر على ما يفعله المشغل داخل الـ iframe نفسه.
+        window.open = function () { return null; };
+    </script>
+    <script src="script4.js"></script>
+</body>
+</html>
