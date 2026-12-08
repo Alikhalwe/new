@@ -351,7 +351,7 @@ async function setPlayer(type, id, season, episode) {
 function applySourceUI() {
     const is111 = playerSrc === "movies111";
     const content = document.querySelector(".modal-content");
-    if (content) content.classList.toggle("wide", is111);
+    if (content) content.classList.add("wide"); // نفس الحجم الكبير للسيرفرين
     const box = document.getElementById("subBox");
     if (box) box.style.display = is111 ? "none" : "";
     const note = document.getElementById("sourceNote");
