@@ -1456,7 +1456,7 @@ function showMoreActorWorks() {
 
 async function openActor(id, name, photo) {
     const token = ++actor.token;
-    closeModal();
+    closeModal(false);
 
     const section = document.getElementById("actor-section");
     const grid = document.getElementById("actorGrid");
@@ -1525,7 +1525,12 @@ async function details(item) {
     getPosterFile(item); // نجهّز صورة الفيلم مسبقاً لتُرفق عند المشاركة
     const type = item.media_type;
 
-    document.getElementById("modal").style.display = "flex";
+    const modalEl = document.getElementById("modal");
+    if (modalEl.style.display !== "flex") {
+        modalScrollY = window.scrollY || document.documentElement.scrollTop || 0; // نرجع لنفس المكان عند الإغلاق
+        if (!isSolo()) { try { history.pushState({ m: 1 }, ""); modalHist = true; } catch (e) {} }
+    }
+    modalEl.style.display = "flex";
     document.getElementById("modalPoster").src = item.poster_path ? IMAGE_BASE_URL + item.poster_path : PLACEHOLDER;
     document.getElementById("modalTitle").innerText = item.title || item.name;
     document.getElementById("modalOverview").innerText = item.overview || "لا يوجد وصف متوفر";
@@ -1690,10 +1695,15 @@ function showEpisodeInfo(season, ep) {
     box.classList.add("show");
 }
 
-function closeModal() {
+let modalScrollY = 0, modalHist = false;
+
+// restore=false: لا نرجع لمكان التمرير السابق (مثلاً عند فتح أعمال ممثل). fromPop: الإغلاق جاء من زر الرجوع في الجهاز
+function closeModal(restore = true, fromPop = false) {
     if (isSolo()) return; // في الصفحة المستقلة لا توجد نافذة تُغلق
+    const modal = document.getElementById("modal");
+    const wasOpen = modal.style.display === "flex";
     detailsToken++; // يلغي أي طلبات ما زالت قيد التنفيذ
-    document.getElementById("modal").style.display = "none";
+    modal.style.display = "none";
     document.getElementById("modal-vidfast-player").src = "";
     currentPlay = null;
     playTok++;
@@ -1704,7 +1714,62 @@ function closeModal() {
     document.getElementById("similarList").innerHTML = "";
     document.getElementById("similar-wrap").style.display = "none";
     document.getElementById("episode-info").classList.remove("show");
+
+    const content = modal.querySelector(".modal-content");
+    content.style.animation = content.style.transform = content.style.opacity = content.style.transition = "";
+
+    if (wasOpen && restore !== false) window.scrollTo({ top: modalScrollY, behavior: "instant" });
+    if (modalHist) {
+        modalHist = false;
+        if (!fromPop) { try { history.back(); } catch (e) {} } // نحذف المدخل الذي أضفناه عند الفتح
+    }
 }
+
+// زر الرجوع في الجوال/المتصفح يغلق النافذة بدل الخروج من الموقع
+window.addEventListener("popstate", () => {
+    if (document.getElementById("modal").style.display === "flex") closeModal(true, true);
+});
+
+// السحب من الأعلى للأسفل يعيد للصفحة الرئيسية
+(function pullToBack() {
+    const content = document.querySelector("#modal .modal-content");
+    let x0 = 0, y0 = 0, t0 = 0, dy = 0, armed = false, dragging = false;
+    const snapBack = () => {
+        content.style.transition = "transform .25s ease, opacity .25s ease";
+        content.style.transform = "";
+        content.style.opacity = "";
+        setTimeout(() => { content.style.transition = content.style.animation = ""; }, 280);
+    };
+    content.addEventListener("touchstart", e => {
+        armed = e.touches.length === 1 && content.scrollTop <= 0;
+        dragging = false; dy = 0;
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    content.addEventListener("touchmove", e => {
+        if (!armed) return;
+        const t = e.touches[0];
+        dy = t.clientY - y0;
+        if (!dragging) {
+            if (content.scrollTop > 0) { armed = false; return; }
+            if (dy > 8 && dy > Math.abs(t.clientX - x0) * 1.2) {
+                dragging = true;
+                content.style.animation = "none";
+                content.style.transition = "none";
+            } else return;
+        }
+        const pull = Math.max(0, dy);
+        content.style.transform = `translateY(${pull * 0.8}px)`;
+        content.style.opacity = String(1 - Math.min(0.5, pull / 300));
+    }, { passive: true });
+    const end = () => {
+        if (!dragging) { armed = false; return; }
+        const done = dy > 55 || (dy > 25 && Date.now() - t0 < 300); // سحبة قصيرة أو سريعة تكفي
+        dragging = armed = false;
+        if (done) closeModal(); else snapBack();
+    };
+    content.addEventListener("touchend", end, { passive: true });
+    content.addEventListener("touchcancel", () => { if (dragging) { dragging = armed = false; snapBack(); } }, { passive: true });
+})();
 
 /* ---------- الأحداث العامة ---------- */
 

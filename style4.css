@@ -1822,3 +1822,21 @@ html[data-theme="light"] .neon-header .logo span {
     text-align: center; color: var(--text-muted); font-size: 13px; padding: 22px 16px 28px;
     border-top: 1px solid var(--card-border); letter-spacing: .3px; direction: rtl;
 }
+
+/* =====================================================
+   زر الرجوع (بدل X الأحمر) + مشغل أكبر مع سيرفر 111
+   ===================================================== */
+.modal-content { overscroll-behavior-y: contain; }
+.close-btn, .close-btn:hover {
+    width: auto; height: 42px; padding: 0 16px; gap: 8px; border-radius: 999px; font-size: 14px; font-weight: 700;
+    color: #fff; line-height: 1; transform: none; cursor: pointer; font-family: inherit;
+    background: linear-gradient(135deg, #5b46d8, #7b6cf6); border: 1px solid rgba(255, 255, 255, .3);
+    box-shadow: 0 6px 18px rgba(91, 70, 216, .5);
+}
+.close-btn:hover { background: linear-gradient(135deg, #6a55e6, #8d80ff); box-shadow: 0 8px 22px rgba(91, 70, 216, .7); }
+.close-btn::before, .close-btn::after, .close-btn:hover::before, .close-btn:hover::after { content: none; display: none; }
+.close-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.close-btn span { font-size: 14px; }
+@media (max-width: 768px) {
+    .close-btn, .close-btn:hover { width: auto; height: 38px; padding: 0 14px; font-size: 13px; }
+}
